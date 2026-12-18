@@ -1,10 +1,10 @@
 {
  "deployer": "0x0F9a9daf5BCe0E0159a2e30679E59436D441BdeD",
  "network": "studionet",
- "deploy_tx": "0x0ef4e2d3250c660f66472836a9274f4c94134d988d206a53cdbf75c91fab4ba9",
- "contract": "0x25CFa2452612ACD49CB6D0F238dA1349F1bEC1bA",
- "submit_claim_tx": "0x8c89204a7d0e29680e0e22ed0e59f71626b33ecd580e01d928e5da7270953dec",
- "resolve_tx": "0xa8861574fa212364ebde47c051147994d8443c10b0a31de7c908cc1a21f16833",
+ "deploy_tx": "0x446175b22d2c3245c97345174089aa710f955fb423c62aab2665c2dbb499c535",
+ "contract": "0x6D3e2858D845dAAF25975F0801513a9d297b563a",
+ "submit_claim_tx": "0x7e58d5ad2e0858be09a13864b47ee8356d67d83e647f27f1a93c04703fa25100",
+ "resolve_tx": "0x0637f9f129eb76f28fa11d9135c8c832f45fead3f5164e82c698c5081e311269",
  "demo_claim": {
   "claimant": "0x0F9a9daf5BCe0E0159a2e30679E59436D441BdeD",
   "claim": "The grant milestone was met: the public dashboard shipped before the deadline and reached at least 1,000 weekly active users.",
@@ -18,7 +18,7 @@
    "outcome": "supported",
    "support_bps": 10000,
    "confidence": 100,
-   "reasoning": "Release notes confirm the dashboard shipped before the 14 Dec deadline, and analytics show 1,284 weekly active users between 8-14 Dec, exceeding the 1,000 target."
+   "reasoning": "The evidence confirms the dashboard shipped on Dec 10, ahead of the Dec 14 deadline, and achieved 1,284 weekly active users, surpassing the 1,000 user threshold."
   },
   "claimant_payout": 1000000,
   "challenger_payout": 0

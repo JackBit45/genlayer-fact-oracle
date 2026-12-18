@@ -20,7 +20,7 @@ Design:
   {outcome, support_bps, confidence, reasoning}. Reasoning is stored for
   audit, never compared.
 - Equivalence check: validators re-run the prompt and accept the leader
-  only if outcome matches exactly, support_bps is within +/-1000 bps, and
+  only if outcome and normalized support_bps (1000-bps buckets) match exactly, and
   confidence is in the same band (low <50, mid 50-79, high >=80).
   Consensus is on the resolution, not on identical wording.
 - Prompt-injection guard: claim/evidence are fenced as data; the prompt
@@ -35,6 +35,8 @@ OUTCOMES = ("supported", "refuted", "unproven")
 
 
 def _clamp_bps(value) -> int:
+    if isinstance(value, bool):
+        return 5000
     try:
         v = int(value)
     except Exception:
@@ -62,6 +64,7 @@ def _normalize(raw) -> dict:
         bps = min(bps, 4000)
     else:
         bps = max(4000, min(6000, bps))
+    bps = (bps + 500) // 1000 * 1000  # normalized bucket; exact-match consensus
     try:
         confidence = max(0, min(100, int(raw.get("confidence", 0))))
     except Exception:
@@ -81,7 +84,7 @@ def _band(confidence: int) -> int:
 def _equivalent(leader: dict, mine: dict) -> bool:
     return (
         leader["outcome"] == mine["outcome"]
-        and abs(leader["support_bps"] - mine["support_bps"]) <= BPS_TOLERANCE
+        and leader["support_bps"] == mine["support_bps"]  # exact normalized
         and _band(leader["confidence"]) == _band(mine["confidence"])
     )
 
@@ -92,6 +95,10 @@ def _bond_split(outcome: str, claimant_bond: int, challenger_bond: int) -> tuple
     if outcome == "supported":
         return (total, 0)
     if outcome == "refuted":
+        # Unchallenged refutation: no challenger exists, refund claimant
+        # rather than paying a nonexistent challenger (steward fix).
+        if challenger_bond == 0:
+            return (claimant_bond, 0)
         return (0, total)
     return (claimant_bond, challenger_bond)  # unproven: both refunded
 
@@ -144,8 +151,9 @@ class FactClaimOracle(gl.Contract):
     def resolve(self, claim_id: u256) -> str:
         rec = self._load(claim_id)
         assert rec["status"] in ("OPEN", "CHALLENGED"), "already resolved"
-        claim, evidence = rec["claim"], rec["evidence"]
-        counter = rec["counter_evidence"] or "(no counter-evidence submitted)"
+        clean = lambda t: t.replace("</", "< /")
+        claim, evidence = clean(rec["claim"]), clean(rec["evidence"])
+        counter = clean(rec["counter_evidence"]) or "(no counter-evidence submitted)"
 
         prompt = f"""You are an impartial fact-resolution oracle.
 Decide whether the claim is supported, refuted, or unproven, based ONLY on
